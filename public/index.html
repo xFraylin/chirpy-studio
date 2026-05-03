@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chirpy CMS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════════ */
+:root {
+  --bg: #0e0f11;
+  --surface: #16181c;
+  --surface2: #1e2027;
+  --surface3: #252830;
+  --border: #2a2d35;
+  --border2: #353944;
+  --accent: #7ee8a2;
+  --accent2: #4ecdc4;
+  --accent-dim: #7ee8a220;
+  --text: #e8eaf0;
+  --text2: #9aa0b4;
+  --text3: #636880;
+  --red: #ff6b7a;
+  --yellow: #ffd166;
+  --blue: #74b9ff;
+  --purple: #c89bff;
+  --orange: #ff9f6b;
+  --r: 8px;
+  --r2: 12px;
+  --sidebar: 260px;
+  --header: 56px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Geist', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ═══ TOPBAR ═══ */
+.topbar {
+  height: var(--header);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 12px;
+  flex-shrink: 0;
+  z-index: 100;
+}
+.topbar-logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px;
+  color: var(--accent);
+  letter-spacing: -0.3px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.topbar-logo svg { opacity: 0.85; }
+.topbar-sep { flex: 1; }
+.topbar-path {
+  font-size: 12px;
+  color: var(--text3);
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--surface3);
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topbar-btn {
+  background: var(--surface3);
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: var(--r);
+  cursor: pointer;
+  font-family: 'Geist', sans-serif;
+  transition: all 0.15s;
+  display: flex; align-items: center; gap: 6px;
+}
+.topbar-btn:hover { background: var(--surface2); color: var(--text); border-color: var(--border2); }
+.topbar-btn.primary {
+  background: var(--accent);
+  color: #0a1f12;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.topbar-btn.primary:hover { background: #8ff0b0; }
+.status-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  transition: background 0.3s;
+}
+.status-dot.ok { background: var(--accent); }
+
+/* ═══ LAYOUT ═══ */
+.main {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ═══ SIDEBAR ═══ */
+.sidebar {
+  width: var(--sidebar);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.sidebar-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+.sidebar-header h3 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--text3);
+  font-weight: 600;
+  flex: 1;
+}
+.new-btn {
+  background: var(--accent-dim);
+  border: 1px solid var(--accent)40;
+  color: var(--accent);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'Geist', sans-serif;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+.new-btn:hover { background: var(--accent); color: #0a1f12; }
+
+.sidebar-search {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-search input {
+  width: 100%;
+  background: var(--surface3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--text);
+  font-family: 'Geist', sans-serif;
+  outline: none;
+}
+.sidebar-search input:focus { border-color: var(--accent)60; }
+.sidebar-search input::placeholder { color: var(--text3); }
+
+.posts-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+.posts-list::-webkit-scrollbar { width: 4px; }
+.posts-list::-webkit-scrollbar-track { background: transparent; }
+.posts-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+.post-item {
+  padding: 10px 12px;
+  border-radius: var(--r);
+  cursor: pointer;
+  margin-bottom: 2px;
+  border: 1px solid transparent;
+  transition: all 0.12s;
+  position: relative;
+}
+.post-item:hover { background: var(--surface3); border-color: var(--border); }
+.post-item.active {
+  background: var(--accent-dim);
+  border-color: var(--accent)40;
+}
+.post-item-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+}
+.post-item.active .post-item-title { color: var(--accent); }
+.post-item-meta {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 3px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.post-item-del {
+  position: absolute;
+  right: 8px; top: 50%;
+  transform: translateY(-50%);
+  opacity: 0;
+  background: transparent;
+  border: none;
+  color: var(--red);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  font-size: 13px;
+  transition: opacity 0.15s;
+}
+.post-item:hover .post-item-del { opacity: 0.6; }
+.post-item-del:hover { opacity: 1 !important; background: var(--red)20; }
+
+.empty-state {
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--text3);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ═══ EDITOR AREA ═══ */
+.editor-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Setup screen */
+.setup-screen {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.setup-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 40px;
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+}
+.setup-card h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 28px;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.setup-card p { color: var(--text2); font-size: 14px; margin-bottom: 24px; line-height: 1.6; }
+.setup-input-group { display: flex; gap: 8px; }
+.setup-input {
+  flex: 1;
+  background: var(--surface3);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: var(--r);
+  outline: none;
+}
+.setup-input:focus { border-color: var(--accent)80; }
+.setup-input::placeholder { color: var(--text3); }
+.setup-btn {
+  background: var(--accent);
+  border: none;
+  color: #0a1f12;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 10px 20px;
+  border-radius: var(--r);
+  cursor: pointer;
+  font-family: 'Geist', sans-serif;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.setup-btn:hover { background: #8ff0b0; }
+.setup-hint {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text3);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Welcome screen */
+.welcome-screen {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.welcome-inner { text-align: center; }
+.welcome-inner h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 36px;
+  color: var(--text2);
+  font-weight: 400;
+  margin-bottom: 8px;
+}
+.welcome-inner p { color: var(--text3); font-size: 14px; }
+.welcome-inner .new-post-cta {
+  margin-top: 24px;
+  display: inline-block;
+  background: var(--accent);
+  color: #0a1f12;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 12px 28px;
+  border-radius: var(--r);
+  cursor: pointer;
+  border: none;
+  font-family: 'Geist', sans-serif;
+  transition: all 0.15s;
+}
+.welcome-inner .new-post-cta:hover { background: #8ff0b0; transform: translateY(-1px); }
+
+/* ═══ POST EDITOR ═══ */
+.post-editor {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+
+.editor-tabs {
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px;
+  gap: 0;
+  flex-shrink: 0;
+}
+.editor-tab {
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--text3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  font-weight: 500;
+}
+.editor-tab:hover { color: var(--text2); }
+.editor-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.editor-tabs-sep { flex: 1; }
+.save-btn {
+  background: var(--accent);
+  border: none;
+  color: #0a1f12;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 7px 20px;
+  border-radius: var(--r);
+  cursor: pointer;
+  font-family: 'Geist', sans-serif;
+  transition: all 0.15s;
+  display: flex; align-items: center; gap: 6px;
+}
+.save-btn:hover { background: #8ff0b0; }
+.save-btn.saving { opacity: 0.7; cursor: wait; }
+
+/* Tab panels */
+.tab-panel { display: none; flex: 1; overflow: hidden; }
+.tab-panel.active { display: flex; flex: 1; }
+
+/* ═══ META PANEL ═══ */
+.meta-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
+}
+.meta-panel::-webkit-scrollbar { width: 4px; }
+.meta-panel::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+.field-group { margin-bottom: 20px; }
+.field-label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text3);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.field-required { color: var(--accent); margin-left: 2px; }
+.field-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  font-family: 'Geist', sans-serif;
+  font-size: 14px;
+  padding: 10px 14px;
+  border-radius: var(--r);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.field-input:focus { border-color: var(--accent)80; }
+.field-input::placeholder { color: var(--text3); }
+
+.field-title {
+  font-size: 22px;
+  font-weight: 600;
+  font-family: 'DM Serif Display', serif;
+}
+.field-hint {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 5px;
+}
+.slug-preview {
+  font-size: 11px;
+  color: var(--text3);
+  font-family: 'JetBrains Mono', monospace;
+  margin-top: 5px;
+  display: flex; align-items: center; gap: 6px;
+}
+.slug-preview span { color: var(--accent2); }
+
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+.toggle-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.toggle-chip {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--surface3);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 12px;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+}
+.toggle-chip.on {
+  background: var(--accent-dim);
+  border-color: var(--accent)60;
+  color: var(--accent);
+}
+.toggle-chip input { display: none; }
+
+.image-upload-zone {
+  border: 1.5px dashed var(--border2);
+  border-radius: var(--r);
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+  min-height: 80px;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 8px;
+}
+.image-upload-zone:hover, .image-upload-zone.drag { border-color: var(--accent)80; background: var(--accent-dim); }
+.image-upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.image-upload-zone p { font-size: 13px; color: var(--text3); }
+.image-upload-zone .icon { font-size: 24px; }
+.preview-image { max-height: 80px; max-width: 100%; border-radius: 6px; }
+
+/* ═══ WRITE PANEL ═══ */
+.write-panel {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Toolbar */
+.editor-toolbar {
+  border-bottom: 1px solid var(--border);
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  flex-shrink: 0;
+}
+.tb-btn {
+  background: transparent;
+  border: none;
+  color: var(--text3);
+  font-size: 13px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'Geist', sans-serif;
+  transition: all 0.12s;
+  display: flex; align-items: center; gap: 4px;
+  white-space: nowrap;
+}
+.tb-btn:hover { background: var(--surface3); color: var(--text); }
+.tb-btn.accent { color: var(--accent); }
+.tb-sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+.tb-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+/* Dropdowns */
+.tb-dropdown {
+  position: relative;
+  display: inline-block;
+}
+.tb-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 4px;
+  min-width: 180px;
+  z-index: 200;
+  box-shadow: 0 8px 24px #00000050;
+  display: none;
+}
+.tb-dropdown-menu.open { display: block; }
+.tb-menu-item {
+  display: block;
+  width: 100%;
+  padding: 7px 12px;
+  background: transparent;
+  border: none;
+  color: var(--text2);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 6px;
+  font-family: 'Geist', sans-serif;
+  transition: all 0.1s;
+  display: flex; align-items: center; gap: 8px;
+}
+.tb-menu-item:hover { background: var(--surface3); color: var(--text); }
+.tb-menu-sep { height: 1px; background: var(--border); margin: 4px 0; }
+.tb-menu-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text3);
+  padding: 4px 12px 2px;
+  font-weight: 600;
+}
+.badge {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.badge-tip { background: #7ee8a220; color: var(--accent); }
+.badge-info { background: #74b9ff20; color: var(--blue); }
+.badge-warn { background: #ffd16620; color: var(--yellow); }
+.badge-danger { background: #ff6b7a20; color: var(--red); }
+
+/* Editor split */
+.editor-split {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+.editor-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid var(--border);
+}
+.editor-pane:last-child { border-right: none; }
+.pane-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--text3);
+  padding: 6px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+
+#md-editor {
+  flex: 1;
+  background: var(--bg);
+  border: none;
+  resize: none;
+  outline: none;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  line-height: 1.7;
+  padding: 24px 28px;
+  tab-size: 2;
+  overflow-y: auto;
+}
+#md-editor::-webkit-scrollbar { width: 4px; }
+#md-editor::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+/* Preview */
+.preview-pane {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 32px;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--text);
+  background: var(--bg);
+}
+.preview-pane::-webkit-scrollbar { width: 4px; }
+.preview-pane::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+/* Preview typography */
+.preview-pane h1, .preview-pane h2, .preview-pane h3, .preview-pane h4 {
+  font-family: 'DM Serif Display', serif;
+  color: var(--text);
+  margin: 1.5em 0 0.5em;
+  font-weight: 400;
+}
+.preview-pane h1 { font-size: 2em; }
+.preview-pane h2 { font-size: 1.5em; border-bottom: 1px solid var(--border); padding-bottom: 0.3em; }
+.preview-pane h3 { font-size: 1.2em; }
+.preview-pane p { margin: 0.8em 0; }
+.preview-pane a { color: var(--accent2); }
+.preview-pane strong { color: var(--text); }
+.preview-pane em { color: var(--text2); }
+.preview-pane code {
+  background: var(--surface3);
+  color: var(--accent);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88em;
+}
+.preview-pane pre {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px 20px;
+  overflow-x: auto;
+  margin: 1em 0;
+  position: relative;
+}
+.preview-pane pre code {
+  background: none;
+  color: var(--text);
+  padding: 0;
+  font-size: 13px;
+}
+.preview-pane blockquote {
+  border-left: 3px solid var(--border2);
+  margin: 1em 0;
+  padding: 4px 16px;
+  color: var(--text2);
+}
+.preview-pane ul, .preview-pane ol { padding-left: 1.5em; margin: 0.8em 0; }
+.preview-pane li { margin: 0.3em 0; }
+.preview-pane table { width: 100%; border-collapse: collapse; margin: 1em 0; font-size: 14px; }
+.preview-pane th, .preview-pane td {
+  border: 1px solid var(--border2);
+  padding: 8px 12px;
+  text-align: left;
+}
+.preview-pane th { background: var(--surface2); font-weight: 600; }
+.preview-pane img { max-width: 100%; border-radius: var(--r); }
+.preview-pane hr { border: none; border-top: 1px solid var(--border); margin: 1.5em 0; }
+
+/* Chirpy prompts */
+.prompt { border-radius: var(--r); padding: 12px 16px; margin: 1em 0; font-size: 14px; border-left: 4px solid; }
+.prompt-tip { background: #7ee8a210; border-color: var(--accent); color: var(--accent); }
+.prompt-info { background: #74b9ff10; border-color: var(--blue); color: var(--blue); }
+.prompt-warning { background: #ffd16610; border-color: var(--yellow); color: var(--yellow); }
+.prompt-danger { background: #ff6b7a10; border-color: var(--red); color: var(--red); }
+.prompt strong { display: block; margin-bottom: 4px; text-transform: uppercase; font-size: 11px; letter-spacing: 1px; }
+
+/* ═══ OUTPUT PANEL ═══ */
+.output-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+}
+.output-panel::-webkit-scrollbar { width: 4px; }
+.output-panel::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+.output-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.output-box-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text3);
+  font-weight: 600;
+  margin-bottom: 10px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.copy-btn {
+  background: var(--surface3);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: 'Geist', sans-serif;
+  transition: all 0.15s;
+}
+.copy-btn:hover { background: var(--accent); color: #0a1f12; border-color: var(--accent); }
+.output-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  color: var(--text2);
+  white-space: pre-wrap;
+  word-break: break-all;
+  line-height: 1.6;
+}
+
+/* ═══ MODALS ═══ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: #00000090;
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--r2);
+  padding: 28px;
+  max-width: 480px;
+  width: 100%;
+  box-shadow: 0 20px 60px #00000070;
+}
+.modal h3 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+.modal p { color: var(--text2); font-size: 14px; margin-bottom: 20px; }
+.modal-field { margin-bottom: 14px; }
+.modal-label { font-size: 12px; color: var(--text3); margin-bottom: 5px; display: block; font-weight: 500; }
+.modal-input {
+  width: 100%;
+  background: var(--surface3);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  padding: 9px 12px;
+  border-radius: var(--r);
+  outline: none;
+}
+.modal-input:focus { border-color: var(--accent)80; }
+.modal-row { display: flex; gap: 8px; justify-content: flex-end; }
+.modal-btn {
+  background: var(--surface3);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  font-size: 13px;
+  padding: 8px 18px;
+  border-radius: var(--r);
+  cursor: pointer;
+  font-family: 'Geist', sans-serif;
+  transition: all 0.15s;
+}
+.modal-btn:hover { background: var(--surface2); }
+.modal-btn.primary { background: var(--accent); color: #0a1f12; border-color: var(--accent); font-weight: 700; }
+.modal-btn.primary:hover { background: #8ff0b0; }
+.modal-btn.danger { background: var(--red)20; color: var(--red); border-color: var(--red)40; }
+.modal-btn.danger:hover { background: var(--red)40; }
+
+/* ═══ IMAGE PICKER ═══ */
+.img-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 12px 0;
+}
+.img-picker-item {
+  aspect-ratio: 1;
+  background: var(--surface3);
+  border: 2px solid transparent;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.img-picker-item:hover { border-color: var(--accent)60; }
+.img-picker-item.selected { border-color: var(--accent); }
+.img-picker-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ═══ TOAST ═══ */
+.toast-container {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 2000;
+}
+.toast {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  font-size: 13px;
+  padding: 10px 16px;
+  border-radius: var(--r);
+  box-shadow: 0 4px 16px #00000050;
+  display: flex; align-items: center; gap: 8px;
+  animation: slideIn 0.2s ease;
+  max-width: 300px;
+}
+.toast.success { border-color: var(--accent)60; }
+.toast.error { border-color: var(--red)60; }
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══ MISC ═══ */
+select.field-input {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236a7089' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+
+.loader {
+  display: inline-block;
+  width: 14px; height: 14px;
+  border: 2px solid transparent;
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+textarea.field-input { resize: vertical; min-height: 80px; }
+
+.drag-over { border-color: var(--accent) !important; background: var(--accent-dim) !important; }
+
+/* ═══ JEKYLL CONTROLS ═══ */
+.jekyll-sep { width: 1px; height: 22px; background: var(--border); margin: 0 6px; flex-shrink: 0; }
+.jekyll-status-group { display: flex; align-items: center; gap: 5px; }
+.jekyll-status-label { font-size: 11px; color: var(--text3); white-space: nowrap; }
+
+/* ═══ JEKYLL PREVIEW PANE ═══ */
+.jekyll-url-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  min-height: 33px;
+}
+.jekyll-url-bar .pane-label-text {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--text3);
+  font-weight: 600;
+  flex-shrink: 0;
+  margin-right: 2px;
+}
+.jekyll-url-input {
+  flex: 1;
+  background: var(--surface3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text2);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  padding: 3px 8px;
+  outline: none;
+  min-width: 0;
+  transition: border-color 0.15s;
+}
+.jekyll-url-input:focus { border-color: var(--accent)60; }
+
+.jekyll-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--bg);
+  color: var(--text3);
+  padding: 32px;
+  text-align: center;
+  z-index: 1;
+}
+.jekyll-placeholder .ph-icon { font-size: 38px; margin-bottom: 4px; }
+
+/* ═══ LOGS ═══ */
+.logs-content {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  height: 340px;
+  overflow-y: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 12px 0;
+}
+.logs-content::-webkit-scrollbar { width: 4px; }
+.logs-content::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+.log-line { padding: 1px 0; word-break: break-all; }
+.log-error { color: var(--red); }
+.log-ok { color: var(--accent); }
+.log-cms { color: var(--blue); }
+.log-default { color: var(--text3); }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z" fill="var(--accent)"/></svg>
+    Chirpy CMS
+  </div>
+  <div class="topbar-sep"></div>
+  <div class="topbar-path" id="repo-path-display">Sin repositorio configurado</div>
+  <div class="status-dot" id="status-dot"></div>
+  <button class="topbar-btn" onclick="openSettings()">⚙ Configurar repo</button>
+  <div class="jekyll-sep"></div>
+  <div class="jekyll-status-group">
+    <div class="status-dot" id="jekyll-dot"></div>
+    <span class="jekyll-status-label" id="jekyll-status-text">Detenido</span>
+  </div>
+  <button class="topbar-btn" id="btn-jekyll-start" onclick="startJekyll()" title="Iniciar Jekyll en localhost:4000">▶ Jekyll</button>
+  <button class="topbar-btn" id="btn-jekyll-stop" onclick="stopJekyll()" style="display:none" title="Detener Jekyll">■ Detener</button>
+  <button class="topbar-btn" onclick="openLogsModal()" title="Ver logs de Jekyll">📋 Logs</button>
+  <button class="topbar-btn" onclick="window.open('http://localhost:4000','_blank')" title="Abrir el sitio en el navegador">🌐 Sitio</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h3>Posts</h3>
+      <button class="new-btn" onclick="newPost()">+ Nuevo</button>
+    </div>
+    <div class="sidebar-search">
+      <input type="text" id="search-input" placeholder="Buscar posts..." oninput="filterPosts(this.value)">
+    </div>
+    <div class="posts-list" id="posts-list">
+      <div class="empty-state">Configura el repo<br>para ver tus posts</div>
+    </div>
+  </div>
+
+  <!-- EDITOR AREA -->
+  <div class="editor-area" id="editor-area">
+
+    <!-- Setup screen -->
+    <div class="setup-screen" id="setup-screen">
+      <div class="setup-card">
+        <h2>Bienvenido ✦</h2>
+        <p>Conecta tu repositorio de Jekyll/Chirpy para empezar a editar posts visualmente.</p>
+        <div class="setup-input-group">
+          <input type="text" class="setup-input" id="setup-path" placeholder="/Users/tu-usuario/mi-blog">
+          <button class="setup-btn" onclick="saveSetup()">Conectar</button>
+        </div>
+        <p class="setup-hint">Ruta absoluta a la raíz de tu repo Jekyll</p>
+      </div>
+    </div>
+
+    <!-- Welcome screen -->
+    <div class="welcome-screen" id="welcome-screen" style="display:none">
+      <div class="welcome-inner">
+        <h2>¿Qué escribimos hoy?</h2>
+        <p>Selecciona un post de la lista o crea uno nuevo</p>
+        <button class="new-post-cta" onclick="newPost()">+ Nuevo post</button>
+      </div>
+    </div>
+
+    <!-- Post editor -->
+    <div class="post-editor" id="post-editor" style="display:none">
+      <div class="editor-tabs">
+        <div class="editor-tab active" onclick="switchTab('meta')">📋 Metadatos</div>
+        <div class="editor-tab" onclick="switchTab('write')">✏️ Escribir</div>
+        <div class="editor-tab" onclick="switchTab('output')">📄 Vista del archivo</div>
+        <div class="editor-tabs-sep"></div>
+        <button class="save-btn" id="save-btn" onclick="savePost()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M17 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V7l-4-4zm-5 16a3 3 0 110-6 3 3 0 010 6zm3-10H5V5h10v4z" fill="currentColor"/></svg>
+          Guardar
+        </button>
+      </div>
+
+      <!-- META TAB -->
+      <div class="tab-panel active" id="tab-meta">
+        <div class="meta-panel">
+          <div class="field-group">
+            <label class="field-label">Título <span class="field-required">*</span></label>
+            <input type="text" class="field-input field-title" id="f-title" placeholder="El título de tu post..." oninput="onTitleChange()">
+            <div class="slug-preview">📁 <span id="slug-preview-text">YYYY-MM-DD-slug.md</span></div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Descripción</label>
+            <textarea class="field-input" id="f-description" placeholder="Resumen breve que aparece en la lista de posts y en SEO..." style="resize:vertical;min-height:70px"></textarea>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">Fecha</label>
+              <input type="date" class="field-input" id="f-date">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Hora + Zona</label>
+              <input type="text" class="field-input" id="f-time" placeholder="12:00:00 +0000">
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">Categoría principal</label>
+              <input type="text" class="field-input" id="f-cat1" placeholder="Ej: Technology">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Subcategoría</label>
+              <input type="text" class="field-input" id="f-cat2" placeholder="Ej: Linux">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Tags <span style="color:var(--text3);font-weight:400;font-size:10px;text-transform:none">separados por comas, en minúsculas</span></label>
+            <input type="text" class="field-input" id="f-tags" placeholder="bash, scripting, automation">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Imagen de portada</label>
+            <div class="image-upload-zone" id="cover-drop-zone" onclick="coverZoneClick(event)">
+              <input type="file" id="cover-file-input" accept="image/*" style="display:none" onchange="uploadCoverFromInput(this)">
+              <span class="icon" id="cover-icon">🖼️</span>
+              <p id="cover-text">Click o arrastra una imagen aquí (1200×630 recomendado)</p>
+              <img id="cover-preview" class="preview-image" style="display:none">
+            </div>
+            <div class="field-hint">Se guarda en <code>assets/img/posts/</code> y se referencia automáticamente</div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Opciones</label>
+            <div class="toggle-group">
+              <label class="toggle-chip" id="chip-toc">
+                <input type="checkbox" id="f-toc" checked> 📑 TOC
+              </label>
+              <label class="toggle-chip" id="chip-comments">
+                <input type="checkbox" id="f-comments" checked> 💬 Comentarios
+              </label>
+              <label class="toggle-chip" id="chip-pin">
+                <input type="checkbox" id="f-pin"> 📌 Fijar
+              </label>
+              <label class="toggle-chip" id="chip-math">
+                <input type="checkbox" id="f-math"> ∑ Math (MathJax)
+              </label>
+              <label class="toggle-chip" id="chip-mermaid">
+                <input type="checkbox" id="f-mermaid"> 🔀 Mermaid
+              </label>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Autor (opcional)</label>
+            <input type="text" class="field-input" id="f-author" placeholder="ID del autor en _data/authors.yml">
+          </div>
+        </div>
+      </div>
+
+      <!-- WRITE TAB -->
+      <div class="tab-panel" id="tab-write">
+        <div style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+          <!-- Toolbar -->
+          <div class="editor-toolbar">
+            <!-- Format -->
+            <button class="tb-btn" onclick="insertMd('**', '**')" title="Negrita"><b>B</b></button>
+            <button class="tb-btn" onclick="insertMd('*', '*')" title="Cursiva"><i>I</i></button>
+            <button class="tb-btn" onclick="insertMd('~~', '~~')" title="Tachado"><s>S</s></button>
+            <button class="tb-btn" onclick="insertMd('`', '`')" title="Código inline"><code style="font-size:11px">&lt;/&gt;</code></button>
+            <div class="tb-sep"></div>
+
+            <!-- Headings -->
+            <div class="tb-dropdown" id="dd-heading">
+              <button class="tb-btn" onclick="toggleDropdown('dd-heading')">H ▾</button>
+              <div class="tb-dropdown-menu" id="dd-heading-menu">
+                <button class="tb-menu-item" onclick="insertHeading(1); closeDropdowns()">H1 — Heading</button>
+                <button class="tb-menu-item" onclick="insertHeading(2); closeDropdowns()">H2 — Heading</button>
+                <button class="tb-menu-item" onclick="insertHeading(3); closeDropdowns()">H3 — Heading</button>
+                <button class="tb-menu-item" onclick="insertHeading(4); closeDropdowns()">H4 — Heading</button>
+              </div>
+            </div>
+            <div class="tb-sep"></div>
+
+            <!-- Lists -->
+            <button class="tb-btn" onclick="insertListItem('- ')" title="Lista sin orden">☰</button>
+            <button class="tb-btn" onclick="insertListItem('1. ')" title="Lista numerada">1.</button>
+            <button class="tb-btn" onclick="insertMd('> ', '')" title="Cita">❝</button>
+            <div class="tb-sep"></div>
+
+            <!-- Prompts -->
+            <div class="tb-dropdown" id="dd-prompt">
+              <button class="tb-btn accent" onclick="toggleDropdown('dd-prompt')">💬 Prompt ▾</button>
+              <div class="tb-dropdown-menu" id="dd-prompt-menu">
+                <div class="tb-menu-label">Chirpy Prompts</div>
+                <button class="tb-menu-item" onclick="insertPrompt('tip'); closeDropdowns()"><span class="badge badge-tip">TIP</span> Consejo</button>
+                <button class="tb-menu-item" onclick="insertPrompt('info'); closeDropdowns()"><span class="badge badge-info">INFO</span> Información</button>
+                <button class="tb-menu-item" onclick="insertPrompt('warning'); closeDropdowns()"><span class="badge badge-warn">WARN</span> Advertencia</button>
+                <button class="tb-menu-item" onclick="insertPrompt('danger'); closeDropdowns()"><span class="badge badge-danger">DANGER</span> Peligro</button>
+              </div>
+            </div>
+
+            <!-- Code blocks -->
+            <div class="tb-dropdown" id="dd-code">
+              <button class="tb-btn" onclick="toggleDropdown('dd-code')">⌨ Código ▾</button>
+              <div class="tb-dropdown-menu" id="dd-code-menu">
+                <div class="tb-menu-label">Bloques de código</div>
+                <button class="tb-menu-item" onclick="insertCodeBlock('bash'); closeDropdowns()">bash</button>
+                <button class="tb-menu-item" onclick="insertCodeBlock('powershell'); closeDropdowns()">powershell</button>
+                <button class="tb-menu-item" onclick="insertCodeBlock('python'); closeDropdowns()">python</button>
+                <button class="tb-menu-item" onclick="insertCodeBlock('javascript'); closeDropdowns()">javascript</button>
+                <button class="tb-menu-item" onclick="insertCodeBlock('yaml'); closeDropdowns()">yaml</button>
+                <button class="tb-menu-item" onclick="insertCodeBlock('json'); closeDropdowns()">json</button>
+                <button class="tb-menu-item" onclick="insertCodeBlock('html'); closeDropdowns()">html</button>
+                <button class="tb-menu-item" onclick="insertCodeBlock('css'); closeDropdowns()">css</button>
+                <button class="tb-menu-item" onclick="insertCodeBlock('sql'); closeDropdowns()">sql</button>
+                <button class="tb-menu-item" onclick="insertCodeBlock(''); closeDropdowns()">Sin lenguaje</button>
+              </div>
+            </div>
+
+            <!-- Images -->
+            <div class="tb-dropdown" id="dd-img">
+              <button class="tb-btn" onclick="toggleDropdown('dd-img')">🖼 Imagen ▾</button>
+              <div class="tb-dropdown-menu" id="dd-img-menu" style="min-width:220px">
+                <div class="tb-menu-label">Insertar imagen</div>
+                <button class="tb-menu-item" onclick="openImgModal('center'); closeDropdowns()">⬛ Centro (con caption)</button>
+                <button class="tb-menu-item" onclick="openImgModal('left'); closeDropdowns()">◀ Float izquierda</button>
+                <button class="tb-menu-item" onclick="openImgModal('right'); closeDropdowns()">▶ Float derecha</button>
+                <button class="tb-menu-item" onclick="openImgModal('shadow'); closeDropdowns()">🌑 Con sombra</button>
+                <button class="tb-menu-item" onclick="openImgModal('normal'); closeDropdowns()">📐 Normal (sin centrar)</button>
+                <div class="tb-menu-sep"></div>
+                <button class="tb-menu-item" onclick="openUploadAndInsert(); closeDropdowns()">📤 Subir nueva imagen</button>
+              </div>
+            </div>
+
+            <!-- Video/Audio -->
+            <div class="tb-dropdown" id="dd-video">
+              <button class="tb-btn" onclick="toggleDropdown('dd-video')">▶ Embed ▾</button>
+              <div class="tb-dropdown-menu" id="dd-video-menu">
+                <div class="tb-menu-label">Video</div>
+                <button class="tb-menu-item" onclick="insertEmbed('youtube'); closeDropdowns()">🔴 YouTube</button>
+                <button class="tb-menu-item" onclick="insertEmbed('twitch'); closeDropdowns()">🟣 Twitch</button>
+                <button class="tb-menu-item" onclick="insertEmbed('bilibili'); closeDropdowns()">🔵 Bilibili</button>
+                <button class="tb-menu-item" onclick="insertVideoFile(); closeDropdowns()">📁 Archivo local</button>
+                <div class="tb-menu-sep"></div>
+                <div class="tb-menu-label">Audio</div>
+                <button class="tb-menu-item" onclick="insertEmbed('spotify'); closeDropdowns()">🟢 Spotify</button>
+                <button class="tb-menu-item" onclick="insertAudioFile(); closeDropdowns()">🎵 Archivo local</button>
+              </div>
+            </div>
+
+            <!-- Table -->
+            <button class="tb-btn" onclick="insertTable()" title="Tabla">⊞ Tabla</button>
+
+            <!-- HR -->
+            <button class="tb-btn" onclick="insertAtNewLine('---\n')" title="Separador">―</button>
+
+            <div class="tb-sep"></div>
+
+            <!-- Image upload inline -->
+            <label class="tb-btn accent" style="cursor:pointer">
+              <input type="file" accept="image/*" style="display:none" onchange="uploadAndInsertInline(this)">
+              📤 Subir imagen
+            </label>
+          </div>
+
+          <!-- Split editor -->
+          <div class="editor-split">
+            <div class="editor-pane">
+              <div class="pane-label">Markdown</div>
+              <textarea id="md-editor" spellcheck="false" placeholder="Empieza a escribir tu post..." oninput="onEditorInput()" onkeydown="handleEditorKey(event)" ondrop="handleEditorDrop(event)" ondragover="event.preventDefault()"></textarea>
+            </div>
+            <div class="editor-pane" style="position:relative">
+              <div class="jekyll-url-bar">
+                <span class="pane-label-text">Vista Real</span>
+                <input type="text" id="jekyll-preview-url" class="jekyll-url-input"
+                       value="http://localhost:4000/"
+                       onkeydown="if(event.key==='Enter'){navigatePreviewIframe();this.blur()}">
+                <button class="tb-btn" onclick="refreshPreviewIframe()" title="Refrescar preview" style="flex-shrink:0;font-size:16px;padding:2px 7px">↺</button>
+                <button class="tb-btn" onclick="openCurrentInBrowser()" title="Abrir en navegador" style="flex-shrink:0">⬡</button>
+              </div>
+              <div style="flex:1;position:relative;min-height:0;overflow:hidden">
+                <div id="jekyll-placeholder" class="jekyll-placeholder">
+                  <span class="ph-icon">🌿</span>
+                  <span style="font-size:15px;color:var(--text2);font-weight:500">Jekyll no está corriendo</span>
+                  <span style="font-size:13px">Inicia Jekyll para ver el preview real de Chirpy</span>
+                  <button class="save-btn" onclick="startJekyll()" style="margin-top:4px">▶ Iniciar Jekyll</button>
+                </div>
+                <iframe id="jekyll-iframe" src="about:blank"
+                        style="position:absolute;inset:0;width:100%;height:100%;border:none;display:none"></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OUTPUT TAB -->
+      <div class="tab-panel" id="tab-output">
+        <div class="output-panel">
+          <div class="output-box">
+            <div class="output-box-label">
+              Nombre del archivo
+              <button class="copy-btn" onclick="copyText('output-filename')">Copiar</button>
+            </div>
+            <div class="output-code" id="output-filename"></div>
+          </div>
+          <div class="output-box">
+            <div class="output-box-label">
+              Front Matter (YAML generado)
+              <button class="copy-btn" onclick="copyText('output-frontmatter')">Copiar</button>
+            </div>
+            <div class="output-code" id="output-frontmatter"></div>
+          </div>
+          <div class="output-box">
+            <div class="output-box-label">
+              Contenido completo del archivo .md
+              <button class="copy-btn" onclick="copyText('output-full')">Copiar</button>
+            </div>
+            <div class="output-code" id="output-full" style="max-height:400px;overflow-y:auto"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /post-editor -->
+  </div><!-- /editor-area -->
+</div><!-- /main -->
+
+<!-- ════ MODALS ════ -->
+
+<!-- Settings -->
+<div class="modal-overlay" id="modal-settings">
+  <div class="modal">
+    <h3>Configurar Repositorio</h3>
+    <p>Ingresa la ruta absoluta a la raíz de tu proyecto Jekyll/Chirpy.</p>
+    <div class="modal-field">
+      <label class="modal-label">Ruta del repositorio</label>
+      <input type="text" class="modal-input" id="settings-path" placeholder="/Users/mi-usuario/mi-blog-chirpy">
+    </div>
+    <div class="modal-row">
+      <button class="modal-btn" onclick="closeModal('modal-settings')">Cancelar</button>
+      <button class="modal-btn primary" onclick="saveSettings()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete confirm -->
+<div class="modal-overlay" id="modal-delete">
+  <div class="modal">
+    <h3>¿Eliminar post?</h3>
+    <p>Esta acción eliminará el archivo <strong id="delete-filename"></strong>. No se puede deshacer.</p>
+    <div class="modal-row">
+      <button class="modal-btn" onclick="closeModal('modal-delete')">Cancelar</button>
+      <button class="modal-btn danger" onclick="confirmDelete()">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Image insert modal -->
+<div class="modal-overlay" id="modal-img">
+  <div class="modal" style="max-width:560px">
+    <h3>Insertar imagen</h3>
+    <div class="modal-field">
+      <label class="modal-label">Subir nueva imagen</label>
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+        <input type="file" accept="image/*" onchange="uploadForInsert(this)" style="display:none">
+        <button class="modal-btn" onclick="this.previousElementSibling.click()">📤 Seleccionar archivo</button>
+        <span id="img-modal-upload-name" style="font-size:12px;color:var(--text3)">o elige de los existentes</span>
+      </label>
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">Imágenes en tu repo</label>
+      <div class="img-picker-grid" id="img-picker-grid"></div>
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">Ruta seleccionada</label>
+      <input type="text" class="modal-input" id="img-path-input" placeholder="/assets/img/posts/mi-imagen.png">
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">Alt text / Caption</label>
+      <input type="text" class="modal-input" id="img-alt-input" placeholder="Descripción de la imagen">
+    </div>
+    <div class="modal-row">
+      <button class="modal-btn" onclick="closeModal('modal-img')">Cancelar</button>
+      <button class="modal-btn primary" onclick="confirmInsertImg()">Insertar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Embed modal -->
+<div class="modal-overlay" id="modal-embed">
+  <div class="modal">
+    <h3>Embed <span id="embed-platform-name"></span></h3>
+    <p>Pega la URL del video/audio.</p>
+    <div class="modal-field">
+      <label class="modal-label">URL</label>
+      <input type="text" class="modal-input" id="embed-url-input" placeholder="https://...">
+    </div>
+    <div class="modal-row">
+      <button class="modal-btn" onclick="closeModal('modal-embed')">Cancelar</button>
+      <button class="modal-btn primary" onclick="confirmEmbed()">Insertar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Logs Modal -->
+<div class="modal-overlay" id="modal-logs">
+  <div class="modal" style="max-width:700px;width:95vw">
+    <h3>Logs de Jekyll</h3>
+    <div class="logs-content" id="jekyll-logs-container">
+      <span class="log-line log-default">No hay logs aún. Inicia Jekyll para ver la salida.</span>
+    </div>
+    <div class="modal-row" style="gap:8px">
+      <button class="modal-btn" onclick="clearLogsUI()">Limpiar pantalla</button>
+      <button class="modal-btn" onclick="refreshLogs()">↺ Actualizar</button>
+      <div style="flex:1"></div>
+      <button class="modal-btn" onclick="closeModal('modal-logs')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let state = {
+  repoPath: '',
+  posts: [],
+  currentFilename: null,  // null = new post
+  isNew: true,
+};
+
+let pendingImgStyle = 'center';
+let pendingEmbedPlatform = '';
+let pendingDeleteFilename = '';
+
+let jekyllRunning = false;
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+async function init() {
+  const cfg = await api('GET', '/api/config');
+  if (cfg.repoPath) {
+    state.repoPath = cfg.repoPath;
+    await connectRepo(cfg.repoPath);
+  }
+  setupChipToggles();
+  setupDragDrop();
+}
+
+async function connectRepo(path) {
+  state.repoPath = path;
+  document.getElementById('repo-path-display').textContent = path;
+  document.getElementById('status-dot').className = 'status-dot ok';
+  show('setup-screen', false);
+  show('welcome-screen', true);
+  await loadPosts();
+}
+
+// ═══════════════════════════════════════════════
+//  API
+// ═══════════════════════════════════════════════
+async function api(method, url, body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(url, opts);
+  return r.json();
+}
+
+// ═══════════════════════════════════════════════
+//  SETUP
+// ═══════════════════════════════════════════════
+async function saveSetup() {
+  const path = document.getElementById('setup-path').value.trim();
+  if (!path) return toast('Ingresa la ruta del repositorio', 'error');
+  const r = await api('POST', '/api/config', { repoPath: path });
+  if (r.ok) {
+    toast('Repositorio conectado ✓', 'success');
+    await connectRepo(path);
+  }
+}
+
+function openSettings() {
+  document.getElementById('settings-path').value = state.repoPath;
+  openModal('modal-settings');
+}
+async function saveSettings() {
+  const path = document.getElementById('settings-path').value.trim();
+  if (!path) return;
+  await api('POST', '/api/config', { repoPath: path });
+  closeModal('modal-settings');
+  toast('Repositorio actualizado ✓', 'success');
+  await connectRepo(path);
+}
+
+// ═══════════════════════════════════════════════
+//  POSTS LIST
+// ═══════════════════════════════════════════════
+async function loadPosts() {
+  state.posts = await api('GET', '/api/posts');
+  renderPostsList(state.posts);
+}
+
+function renderPostsList(posts) {
+  const el = document.getElementById('posts-list');
+  if (!posts.length) {
+    el.innerHTML = '<div class="empty-state">No hay posts aún.<br>Crea tu primero.</div>';
+    return;
+  }
+  el.innerHTML = posts.map(p => `
+    <div class="post-item ${state.currentFilename === p.filename ? 'active' : ''}"
+         onclick="openPost('${esc(p.filename)}')">
+      <div class="post-item-title">${esc(p.title || p.filename)}</div>
+      <div class="post-item-meta">${String(p.date || '').split(' ')[0] || ''}</div>
+      <button class="post-item-del" onclick="askDelete(event, '${esc(p.filename)}')" title="Eliminar">✕</button>
+    </div>
+  `).join('');
+}
+
+function filterPosts(q) {
+  const filtered = q
+    ? state.posts.filter(p => (p.title || p.filename).toLowerCase().includes(q.toLowerCase()))
+    : state.posts;
+  renderPostsList(filtered);
+}
+
+// ═══════════════════════════════════════════════
+//  OPEN / NEW POST
+// ═══════════════════════════════════════════════
+async function openPost(filename) {
+  const data = await api('GET', `/api/posts/${filename}`);
+  state.currentFilename = filename;
+  state.isNew = false;
+
+  const fm = data.frontmatter || {};
+  const dateRaw = String(fm.date || '');
+  const dateParts = dateRaw.split(' ');
+
+  setField('f-title', fm.title || '');
+  setField('f-description', fm.description || '');
+  setField('f-date', dateParts[0] || today());
+  setField('f-time', dateParts.slice(1).join(' ') || '12:00:00 +0000');
+  const cats = Array.isArray(fm.categories) ? fm.categories : [];
+  setField('f-cat1', cats[0] || '');
+  setField('f-cat2', cats[1] || '');
+  const tags = Array.isArray(fm.tags) ? fm.tags : (fm.tags ? [fm.tags] : []);
+  setField('f-tags', tags.join(', '));
+  setField('f-author', fm.author || '');
+
+  setCheck('f-toc', fm.toc !== false);
+  setCheck('f-comments', fm.comments !== false);
+  setCheck('f-pin', !!fm.pin);
+  setCheck('f-math', !!fm.math);
+  setCheck('f-mermaid', !!fm.mermaid);
+  updateChips();
+
+  // Cover image
+  const imgPath = typeof fm.image === 'string' ? fm.image : (fm.image?.path || '');
+  setCoverPreview(imgPath);
+
+  setField('md-editor', data.content || '');
+  updatePreview();
+  updateSlugPreview();
+  updateOutput();
+
+  show('welcome-screen', false);
+  show('post-editor', true);
+  renderPostsList(state.posts);
+  switchTab('meta');
+  if (jekyllRunning) navigatePreviewTo(getJekyllPostUrl(filename));
+}
+
+function newPost() {
+  state.currentFilename = null;
+  state.isNew = true;
+
+  setField('f-title', '');
+  setField('f-description', '');
+  setField('f-date', today());
+  setField('f-time', '12:00:00 +0000');
+  setField('f-cat1', '');
+  setField('f-cat2', '');
+  setField('f-tags', '');
+  setField('f-author', '');
+  setCheck('f-toc', true);
+  setCheck('f-comments', true);
+  setCheck('f-pin', false);
+  setCheck('f-math', false);
+  setCheck('f-mermaid', false);
+  updateChips();
+  setCoverPreview('');
+  setField('md-editor', '');
+  updatePreview();
+  updateSlugPreview();
+  updateOutput();
+
+  show('welcome-screen', false);
+  show('post-editor', true);
+  renderPostsList(state.posts);
+  document.getElementById('f-title').focus();
+  switchTab('write');
+  if (jekyllRunning) navigatePreviewTo('http://localhost:4000/');
+}
+
+// ═══════════════════════════════════════════════
+//  SAVE
+// ═══════════════════════════════════════════════
+async function savePost() {
+  const btn = document.getElementById('save-btn');
+  btn.classList.add('saving');
+  btn.innerHTML = '<span class="loader"></span> Guardando...';
+
+  try {
+    const frontmatter = buildFM();
+    const content = getField('md-editor');
+
+    const payload = {
+      filename: state.isNew ? null : state.currentFilename,
+      frontmatter,
+      content
+    };
+
+    const r = await api('POST', '/api/posts', payload);
+    if (r.ok) {
+      if (state.isNew) {
+        state.currentFilename = r.filename;
+        state.isNew = false;
+      }
+      toast('Post guardado ✓', 'success');
+      await loadPosts();
+      renderPostsList(state.posts);
+      updateOutput();
+      if (jekyllRunning) {
+        toast('Esperando regeneración de Jekyll...', 'success');
+        setTimeout(() => {
+          navigatePreviewTo(getJekyllPostUrl(state.currentFilename));
+        }, 3500);
+      }
+    } else {
+      toast('Error al guardar: ' + (r.error || 'desconocido'), 'error');
+    }
+  } finally {
+    btn.classList.remove('saving');
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M17 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V7l-4-4zm-5 16a3 3 0 110-6 3 3 0 010 6zm3-10H5V5h10v4z" fill="currentColor"/></svg> Guardar';
+  }
+}
+
+function buildFM() {
+  const cats = [getField('f-cat1'), getField('f-cat2')].filter(Boolean);
+  const tags = getField('f-tags').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+  const dateStr = `${getField('f-date')} ${getField('f-time') || '12:00:00 +0000'}`.trim();
+
+  return {
+    title: getField('f-title') || 'Sin título',
+    date: dateStr,
+    description: getField('f-description') || undefined,
+    categories: cats.length ? cats : undefined,
+    tags: tags.length ? tags : undefined,
+    image: document.getElementById('cover-preview').dataset.path || undefined,
+    toc: getCheck('f-toc') ? undefined : false,
+    comments: getCheck('f-comments') ? undefined : false,
+    pin: getCheck('f-pin') || undefined,
+    math: getCheck('f-math') || undefined,
+    mermaid: getCheck('f-mermaid') || undefined,
+    author: getField('f-author') || undefined,
+  };
+}
+
+// ═══════════════════════════════════════════════
+//  DELETE
+// ═══════════════════════════════════════════════
+function askDelete(e, filename) {
+  e.stopPropagation();
+  pendingDeleteFilename = filename;
+  document.getElementById('delete-filename').textContent = filename;
+  openModal('modal-delete');
+}
+async function confirmDelete() {
+  await api('DELETE', `/api/posts/${pendingDeleteFilename}`);
+  closeModal('modal-delete');
+  toast('Post eliminado', 'success');
+  if (state.currentFilename === pendingDeleteFilename) {
+    state.currentFilename = null;
+    state.isNew = true;
+    show('post-editor', false);
+    show('welcome-screen', true);
+  }
+  await loadPosts();
+}
+
+// ═══════════════════════════════════════════════
+//  SLUG & OUTPUT
+// ═══════════════════════════════════════════════
+function onTitleChange() {
+  updateSlugPreview();
+  updateOutput();
+}
+
+function updateSlugPreview() {
+  const title = getField('f-title');
+  const date = getField('f-date') || today();
+  const slug = slugify(title);
+  const filename = title ? `${date}-${slug}.md` : 'YYYY-MM-DD-titulo-aqui.md';
+  document.getElementById('slug-preview-text').textContent = filename;
+}
+
+function slugify(t) {
+  return (t || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim().replace(/\s+/g, '-').replace(/-+/g, '-') || 'untitled';
+}
+
+function updateOutput() {
+  const fm = buildFM();
+  const content = getField('md-editor');
+  const date = (fm.date || '').split(' ')[0] || today();
+  const slug = slugify(fm.title);
+  const filename = state.currentFilename || `${date}-${slug}.md`;
+
+  const cats = (fm.categories || []);
+  const tags = (fm.tags || []);
+  let fmStr = `---\ntitle: ${JSON.stringify(fm.title)}\ndate: ${fm.date}\n`;
+  if (fm.description) fmStr += `description: ${JSON.stringify(fm.description)}\n`;
+  if (cats.length) fmStr += `categories: [${cats.map(c => JSON.stringify(c)).join(', ')}]\n`;
+  if (tags.length) fmStr += `tags: [${tags.join(', ')}]\n`;
+  if (fm.image) fmStr += `image: ${JSON.stringify(fm.image)}\n`;
+  if (fm.toc === false) fmStr += `toc: false\n`;
+  if (fm.comments === false) fmStr += `comments: false\n`;
+  if (fm.pin) fmStr += `pin: true\n`;
+  if (fm.math) fmStr += `math: true\n`;
+  if (fm.mermaid) fmStr += `mermaid: true\n`;
+  if (fm.author) fmStr += `author: ${JSON.stringify(fm.author)}\n`;
+  fmStr += '---';
+
+  const full = fmStr + '\n\n' + content;
+
+  setText('output-filename', filename);
+  setText('output-frontmatter', fmStr);
+  setText('output-full', full);
+}
+
+// ═══════════════════════════════════════════════
+//  EDITOR TOOLBAR ACTIONS
+// ═══════════════════════════════════════════════
+function insertMd(before, after) {
+  const ta = document.getElementById('md-editor');
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  const sel = ta.value.slice(s, e);
+  const ins = before + (sel || 'texto') + after;
+  ta.setRangeText(ins, s, e, 'end');
+  if (!sel) {
+    ta.selectionStart = s + before.length;
+    ta.selectionEnd = s + before.length + (sel || 'texto').length;
+  }
+  ta.focus();
+  onEditorInput();
+}
+
+function insertHeading(level) {
+  const prefix = '#'.repeat(level) + ' ';
+  insertAtLineStart(prefix);
+}
+
+function insertListItem(prefix) {
+  insertAtNewLine(prefix + 'Elemento');
+}
+
+function insertAtLineStart(prefix) {
+  const ta = document.getElementById('md-editor');
+  const s = ta.selectionStart;
+  const before = ta.value.lastIndexOf('\n', s - 1) + 1;
+  ta.setRangeText(prefix, before, before, 'end');
+  ta.focus();
+  onEditorInput();
+}
+
+function insertAtNewLine(text) {
+  const ta = document.getElementById('md-editor');
+  const s = ta.selectionStart;
+  const val = ta.value;
+  const needsNewline = s > 0 && val[s - 1] !== '\n';
+  const ins = (needsNewline ? '\n' : '') + text;
+  ta.setRangeText(ins, s, s, 'end');
+  ta.focus();
+  onEditorInput();
+}
+
+function insertCodeBlock(lang) {
+  const ta = document.getElementById('md-editor');
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  const sel = ta.value.slice(s, e);
+  const code = sel || '# tu código aquí';
+  const filename = lang ? ` {: .nolineno file="${lang === 'bash' ? 'script.sh' : 'code'}" }` : '';
+  const block = `\n\`\`\`${lang}\n${code}\n\`\`\`\n`;
+  ta.setRangeText(block, s, e, 'end');
+  ta.focus();
+  onEditorInput();
+}
+
+function insertPrompt(type) {
+  const labels = { tip: 'TIP', info: 'INFO', warning: 'WARNING', danger: 'DANGER' };
+  const block = `\n> Tu mensaje aquí.\n{: .prompt-${type}}\n`;
+  insertAtNewLine(block);
+}
+
+function insertTable() {
+  const t = `
+| Columna 1 | Columna 2 | Columna 3 |
+|-----------|-----------|-----------|
+| Fila 1    | Dato      | Dato      |
+| Fila 2    | Dato      | Dato      |
+`;
+  insertAtNewLine(t);
+}
+
+function insertEmbed(platform) {
+  pendingEmbedPlatform = platform;
+  document.getElementById('embed-platform-name').textContent = platform;
+  document.getElementById('embed-url-input').value = '';
+  openModal('modal-embed');
+}
+
+function confirmEmbed() {
+  const url = document.getElementById('embed-url-input').value.trim();
+  if (!url) return;
+  let id = url;
+
+  if (pendingEmbedPlatform === 'youtube') {
+    const m = url.match(/[?&]v=([^&]+)/) || url.match(/youtu\.be\/([^?]+)/);
+    if (m) id = m[1];
+  } else if (pendingEmbedPlatform === 'twitch') {
+    const m = url.match(/twitch\.tv\/videos\/(\d+)/);
+    if (m) id = m[1];
+  } else if (pendingEmbedPlatform === 'spotify') {
+    const m = url.match(/track\/([a-zA-Z0-9]+)/);
+    if (m) id = m[1];
+  } else if (pendingEmbedPlatform === 'bilibili') {
+    const m = url.match(/video\/(BV\w+)/);
+    if (m) id = m[1];
+  }
+
+  const block = `\n{% include embed/${pendingEmbedPlatform}.html id='${id}' %}\n`;
+  insertAtNewLine(block);
+  closeModal('modal-embed');
+}
+
+function insertVideoFile() {
+  const src = prompt('Ruta del archivo de video (ej: /assets/video/demo.mp4):');
+  if (!src) return;
+  const block = `\n{% include embed/video.html src='${src}' %}\n`;
+  insertAtNewLine(block);
+}
+
+function insertAudioFile() {
+  const src = prompt('Ruta del archivo de audio (ej: /assets/audio/demo.mp3):');
+  if (!src) return;
+  const block = `\n{% include embed/audio.html src='${src}' %}\n`;
+  insertAtNewLine(block);
+}
+
+// ═══════════════════════════════════════════════
+//  IMAGE INSERT
+// ═══════════════════════════════════════════════
+function openImgModal(style) {
+  pendingImgStyle = style;
+  document.getElementById('img-path-input').value = '';
+  document.getElementById('img-alt-input').value = '';
+  document.getElementById('img-modal-upload-name').textContent = 'o elige de los existentes';
+  loadImgPicker();
+  openModal('modal-img');
+}
+
+async function loadImgPicker() {
+  const grid = document.getElementById('img-picker-grid');
+  grid.innerHTML = '<div style="color:var(--text3);font-size:12px;padding:8px">Cargando...</div>';
+  try {
+    const posts = await api('GET', '/api/posts');
+    // We'll scan from /repo-assets/assets/img/posts/ by requesting a listing
+    // For simplicity, show images from posts frontmatter
+    const paths = new Set();
+    state.posts.forEach(p => {
+      if (typeof p.image === 'string' && p.image) paths.add(p.image);
+    });
+
+    if (!paths.size) {
+      grid.innerHTML = '<div style="color:var(--text3);font-size:12px;padding:8px">No hay imágenes aún. Sube una.</div>';
+      return;
+    }
+
+    grid.innerHTML = [...paths].map(p => `
+      <div class="img-picker-item" onclick="selectImg('${esc(p)}')" data-path="${esc(p)}">
+        <img src="/repo-assets${p}" onerror="this.style.display='none'">
+      </div>
+    `).join('');
+  } catch { grid.innerHTML = ''; }
+}
+
+function selectImg(path) {
+  document.querySelectorAll('.img-picker-item').forEach(el => el.classList.remove('selected'));
+  const el = document.querySelector(`.img-picker-item[data-path="${path}"]`);
+  if (el) el.classList.add('selected');
+  document.getElementById('img-path-input').value = path;
+}
+
+async function uploadForInsert(input) {
+  if (!input.files[0]) return;
+  const fd = new FormData();
+  fd.append('image', input.files[0]);
+  const r = await fetch('/api/upload', { method: 'POST', body: fd });
+  const data = await r.json();
+  if (data.ok) {
+    document.getElementById('img-path-input').value = data.path;
+    document.getElementById('img-modal-upload-name').textContent = data.filename;
+    toast('Imagen subida ✓', 'success');
+  }
+}
+
+function confirmInsertImg() {
+  const path = document.getElementById('img-path-input').value.trim();
+  const alt = document.getElementById('img-alt-input').value.trim() || 'Imagen';
+  if (!path) return toast('Selecciona o sube una imagen', 'error');
+
+  let md = '';
+  if (pendingImgStyle === 'center') {
+    md = `\n![${alt}](${path})\n_${alt}_\n`;
+  } else if (pendingImgStyle === 'left') {
+    md = `\n![${alt}](${path}){: .left }\n`;
+  } else if (pendingImgStyle === 'right') {
+    md = `\n![${alt}](${path}){: .right }\n`;
+  } else if (pendingImgStyle === 'shadow') {
+    md = `\n![${alt}](${path}){: .shadow }\n_${alt}_\n`;
+  } else if (pendingImgStyle === 'normal') {
+    md = `\n![${alt}](${path}){: .normal }\n`;
+  }
+
+  insertAtNewLine(md);
+  closeModal('modal-img');
+}
+
+async function openUploadAndInsert() {
+  openImgModal('center');
+}
+
+async function uploadAndInsertInline(input) {
+  if (!input.files[0]) return;
+  const fd = new FormData();
+  fd.append('image', input.files[0]);
+  const r = await fetch('/api/upload', { method: 'POST', body: fd });
+  const data = await r.json();
+  if (data.ok) {
+    const alt = input.files[0].name.replace(/\.[^.]+$/, '');
+    insertAtNewLine(`\n![${alt}](${data.path})\n_${alt}_\n`);
+    toast('Imagen subida e insertada ✓', 'success');
+  }
+  input.value = '';
+}
+
+// Cover image
+function coverZoneClick(e) {
+  if (e.target.tagName === 'INPUT') return;
+  document.getElementById('cover-file-input').click();
+}
+
+async function uploadCoverFromInput(input) {
+  if (!input.files[0]) return;
+  await uploadCover(input.files[0]);
+}
+
+async function uploadCover(file) {
+  const fd = new FormData();
+  fd.append('image', file);
+  const r = await fetch('/api/upload', { method: 'POST', body: fd });
+  const data = await r.json();
+  if (data.ok) {
+    setCoverPreview(data.path);
+    toast('Portada actualizada ✓', 'success');
+    updateOutput();
+  }
+}
+
+function setCoverPreview(path) {
+  const zone = document.getElementById('cover-drop-zone');
+  const preview = document.getElementById('cover-preview');
+  const icon = document.getElementById('cover-icon');
+  const text = document.getElementById('cover-text');
+  if (path) {
+    preview.src = `/repo-assets${path}`;
+    preview.dataset.path = path;
+    preview.style.display = 'block';
+    icon.style.display = 'none';
+    text.style.display = 'none';
+  } else {
+    preview.style.display = 'none';
+    preview.dataset.path = '';
+    icon.style.display = '';
+    text.style.display = '';
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  DRAG & DROP (editor + cover)
+// ═══════════════════════════════════════════════
+function setupDragDrop() {
+  const zone = document.getElementById('cover-drop-zone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) uploadCover(file);
+  });
+}
+
+function handleEditorDrop(e) {
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) {
+    e.preventDefault();
+    uploadAndInsertFile(file);
+  }
+}
+
+async function uploadAndInsertFile(file) {
+  const fd = new FormData();
+  fd.append('image', file);
+  const r = await fetch('/api/upload', { method: 'POST', body: fd });
+  const data = await r.json();
+  if (data.ok) {
+    const alt = file.name.replace(/\.[^.]+$/, '');
+    insertAtNewLine(`\n![${alt}](${data.path})\n_${alt}_\n`);
+    toast('Imagen insertada ✓', 'success');
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  PREVIEW
+// ═══════════════════════════════════════════════
+function onEditorInput() {
+  updateOutput();
+}
+
+function updatePreview() {
+  // Jekyll iframe is the live preview — see showJekyllIframe()
+}
+
+function renderMarkdown(md) {
+  let html = md
+    // Escape HTML
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    // Code blocks
+    .replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) =>
+      `<pre><code class="lang-${lang}">${code}</code></pre>`)
+    // Inline code
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    // Chirpy prompts
+    .replace(/^&gt; (.*)\n\{: \.prompt-(tip|info|warning|danger)\}/gm, (_, text, type) =>
+      `<div class="prompt prompt-${type}"><strong>${type.toUpperCase()}</strong>${text}</div>`)
+    // Blockquote
+    .replace(/^&gt; (.+)/gm, '<blockquote>$1</blockquote>')
+    // Headings
+    .replace(/^#### (.+)$/gm, '<h4>$1</h4>')
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+    // Bold / italic / strike
+    .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/~~(.+?)~~/g, '<s>$1</s>')
+    // HR
+    .replace(/^---$/gm, '<hr>')
+    // Images with Chirpy attrs
+    .replace(/!\[([^\]]*)\]\(([^)]+)\)\{:([^}]+)\}/g, (_, alt, src, attrs) => {
+      const cls = (attrs.match(/\.([\w-]+)/g) || []).map(c => c.slice(1)).join(' ');
+      return `<img src="/repo-assets${src}" alt="${alt}" class="${cls}">`;
+    })
+    // Images plain
+    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, src) => {
+      const s = src.startsWith('/') ? `/repo-assets${src}` : src;
+      return `<img src="${s}" alt="${alt}">`;
+    })
+    // Links
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
+    // Tables
+    .replace(/((?:^\|.+\|\n)+)/gm, tableToHtml)
+    // Lists
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/^(\d+)\. (.+)$/gm, '<li>$2</li>')
+    // Paragraphs
+    .replace(/\n{2,}/g, '\n</p><p>\n')
+    .replace(/^(?!<[a-z]|$)(.+)$/gm, '$1');
+
+  return '<p>' + html + '</p>';
+}
+
+function tableToHtml(match) {
+  const rows = match.trim().split('\n');
+  const header = rows[0];
+  const body = rows.slice(2);
+  const th = header.split('|').filter(Boolean).map(c => `<th>${c.trim()}</th>`).join('');
+  const trs = body.map(r => {
+    const tds = r.split('|').filter(Boolean).map(c => `<td>${c.trim()}</td>`).join('');
+    return `<tr>${tds}</tr>`;
+  }).join('');
+  return `<table><thead><tr>${th}</tr></thead><tbody>${trs}</tbody></table>`;
+}
+
+// ═══════════════════════════════════════════════
+//  JEKYLL
+// ═══════════════════════════════════════════════
+
+function getJekyllPostUrl(filename) {
+  if (!filename) return 'http://localhost:4000/';
+  const m = filename.match(/^(\d{4}-\d{2}-\d{2})-(.+)\.md$/);
+  if (!m) return 'http://localhost:4000/';
+  return `http://localhost:4000/posts/${m[2]}/`;
+}
+
+function navigatePreviewTo(url) {
+  const input = document.getElementById('jekyll-preview-url');
+  const iframe = document.getElementById('jekyll-iframe');
+  if (input) input.value = url;
+  if (iframe && iframe.style.display !== 'none') iframe.src = url;
+}
+
+function navigatePreviewIframe() {
+  const url = (document.getElementById('jekyll-preview-url').value || '').trim();
+  if (url) document.getElementById('jekyll-iframe').src = url;
+}
+
+function refreshPreviewIframe() {
+  const iframe = document.getElementById('jekyll-iframe');
+  if (iframe.style.display === 'none') return;
+  const url = iframe.src;
+  iframe.src = 'about:blank';
+  setTimeout(() => { iframe.src = url; }, 60);
+}
+
+function openCurrentInBrowser() {
+  const url = document.getElementById('jekyll-preview-url').value || 'http://localhost:4000/';
+  window.open(url, '_blank');
+}
+
+function updateJekyllUI(running) {
+  jekyllRunning = running;
+  const dot = document.getElementById('jekyll-dot');
+  const label = document.getElementById('jekyll-status-text');
+  const startBtn = document.getElementById('btn-jekyll-start');
+  const stopBtn = document.getElementById('btn-jekyll-stop');
+  if (dot) dot.className = 'status-dot' + (running ? ' ok' : '');
+  if (label) label.textContent = running ? 'Corriendo' : 'Detenido';
+  if (startBtn) startBtn.style.display = running ? 'none' : '';
+  if (stopBtn) stopBtn.style.display = running ? '' : 'none';
+}
+
+function showJekyllIframe() {
+  const placeholder = document.getElementById('jekyll-placeholder');
+  const iframe = document.getElementById('jekyll-iframe');
+  if (placeholder) placeholder.style.display = 'none';
+  if (iframe) {
+    iframe.style.display = 'block';
+    const targetUrl = state.currentFilename
+      ? getJekyllPostUrl(state.currentFilename)
+      : 'http://localhost:4000/';
+    if (!iframe.src || iframe.src === 'about:blank' || iframe.src === window.location.href) {
+      navigatePreviewTo(targetUrl);
+    }
+  }
+}
+
+function hideJekyllIframe() {
+  const placeholder = document.getElementById('jekyll-placeholder');
+  const iframe = document.getElementById('jekyll-iframe');
+  if (placeholder) placeholder.style.display = '';
+  if (iframe) iframe.style.display = 'none';
+}
+
+async function startJekyll() {
+  const r = await api('POST', '/api/jekyll/start');
+  if (r.ok) {
+    toast('Jekyll iniciando en localhost:4000...', 'success');
+    updateJekyllUI(true);
+    showJekyllIframe();
+  } else {
+    toast('Error: ' + (r.error || 'No se pudo iniciar Jekyll'), 'error');
+  }
+}
+
+async function stopJekyll() {
+  const r = await api('POST', '/api/jekyll/stop');
+  if (r.ok) {
+    toast('Jekyll detenido', 'success');
+    updateJekyllUI(false);
+    hideJekyllIframe();
+  } else {
+    toast('Error: ' + (r.error || ''), 'error');
+  }
+}
+
+async function openLogsModal() {
+  openModal('modal-logs');
+  await refreshLogs();
+}
+
+async function refreshLogs() {
+  const r = await api('GET', '/api/jekyll/logs');
+  renderLogs(r.logs || []);
+}
+
+function clearLogsUI() {
+  document.getElementById('jekyll-logs-container').innerHTML =
+    '<span class="log-line log-default">Pantalla limpiada.</span>';
+}
+
+function renderLogs(logs) {
+  const el = document.getElementById('jekyll-logs-container');
+  if (!logs.length) {
+    el.innerHTML = '<span class="log-line log-default">No hay logs aún. Inicia Jekyll para ver la salida.</span>';
+    return;
+  }
+  el.innerHTML = logs.map(l => {
+    const t = esc(l.text);
+    let cls = 'log-default';
+    if (/error|Error|FAILED|fatal/i.test(l.text)) cls = 'log-error';
+    else if (/done|Server running|Auto-regen|regenerat/i.test(l.text)) cls = 'log-ok';
+    else if (l.text.startsWith('[CMS]')) cls = 'log-cms';
+    return `<div class="log-line ${cls}">${t}</div>`;
+  }).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+async function pollJekyllStatus() {
+  try {
+    const r = await api('GET', '/api/jekyll/status');
+    const wasRunning = jekyllRunning;
+    updateJekyllUI(r.running);
+    if (r.running && !wasRunning) showJekyllIframe();
+    else if (!r.running && wasRunning) hideJekyllIframe();
+  } catch {}
+}
+
+// ═══════════════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════════════
+function switchTab(name) {
+  document.querySelectorAll('.editor-tab').forEach((t, i) => {
+    const tabs = ['meta', 'write', 'output'];
+    t.classList.toggle('active', tabs[i] === name);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`tab-${name}`).classList.add('active');
+  if (name === 'output') updateOutput();
+}
+
+// ═══════════════════════════════════════════════
+//  CHIPS (toggle options)
+// ═══════════════════════════════════════════════
+function setupChipToggles() {
+  document.querySelectorAll('.toggle-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const cb = chip.querySelector('input[type=checkbox]');
+      cb.checked = !cb.checked;
+      chip.classList.toggle('on', cb.checked);
+    });
+  });
+}
+
+function updateChips() {
+  ['toc', 'comments', 'pin', 'math', 'mermaid'].forEach(id => {
+    const chip = document.getElementById(`chip-${id}`);
+    const cb = document.getElementById(`f-${id}`);
+    if (chip && cb) chip.classList.toggle('on', cb.checked);
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  DROPDOWNS
+// ═══════════════════════════════════════════════
+function toggleDropdown(id) {
+  const menu = document.getElementById(`${id}-menu`);
+  const isOpen = menu.classList.contains('open');
+  closeDropdowns();
+  if (!isOpen) menu.classList.add('open');
+}
+
+function closeDropdowns() {
+  document.querySelectorAll('.tb-dropdown-menu').forEach(m => m.classList.remove('open'));
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.tb-dropdown')) closeDropdowns();
+});
+
+// ═══════════════════════════════════════════════
+//  MODALS
+// ═══════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+// ═══════════════════════════════════════════════
+//  KEYBOARD
+// ═══════════════════════════════════════════════
+function handleEditorKey(e) {
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+    e.preventDefault();
+    savePost();
+  }
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const ta = e.target;
+    const s = ta.selectionStart;
+    ta.setRangeText('  ', s, s, 'end');
+    onEditorInput();
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+    if (document.getElementById('post-editor').style.display !== 'none') {
+      e.preventDefault();
+      savePost();
+    }
+  }
+});
+
+// ═══════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════
+function toast(msg, type = 'success') {
+  const c = document.getElementById('toast-container');
+  const icon = type === 'success' ? '✓' : '✕';
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${icon}</span> ${msg}`;
+  c.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ═══════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════
+function show(id, visible) {
+  document.getElementById(id).style.display = visible ? (id === 'post-editor' ? 'flex' : 'flex') : 'none';
+}
+function getField(id) { return document.getElementById(id).value; }
+function setField(id, val) { document.getElementById(id).value = val; }
+function getCheck(id) { return document.getElementById(id).checked; }
+function setCheck(id, val) { document.getElementById(id).checked = val; }
+function setText(id, val) { document.getElementById(id).textContent = val; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function today() { return new Date().toISOString().split('T')[0]; }
+
+function copyText(id) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent);
+  toast('Copiado al portapapeles ✓', 'success');
+}
+
+// Set today as default date
+document.getElementById('f-date').value = today();
+
+// Init
+init();
+pollJekyllStatus();
+setInterval(pollJekyllStatus, 3000);
+</script>
+</body>
+</html>
