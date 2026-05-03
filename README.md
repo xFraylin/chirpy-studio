@@ -1,42 +1,42 @@
 # 🌿 Chirpy CMS — Editor Local para Jekyll/Chirpy
 
-Un mini CMS local tipo Notion/Medium que genera posts listos para Jekyll Chirpy.
+Un mini CMS local que levanta Jekyll, edita posts en Markdown y muestra una vista previa en tiempo real — todo desde el navegador.
 
 ## ✨ Características
 
-- **Editor dividido**: escribe Markdown y ve el preview al mismo tiempo
-- **Metadatos visuales**: título, descripción, fecha, categorías, tags — sin YAML manual
+- **Editor Markdown completo** con toolbar: prompts (tip/info/warning/danger), bloques de código, tablas, embeds de YouTube/Twitch/Spotify, imágenes, etc.
+- **Vista previa dual en tiempo real**:
+  - ⚡ **Live** — renderizado instantáneo con marked.js mientras escribes, sin guardar
+  - 🌿 **Jekyll** — iframe con el output real de Jekyll/Chirpy, se actualiza automáticamente al guardar
+- **Auto-save**: guarda el archivo 1.5 s después de dejar de escribir → Jekyll regenera solo → el iframe se actualiza sin recargar la página
+- **Jekyll integrado**: levanta y detiene `bundle exec jekyll serve` desde la interfaz, con logs en tiempo real
+- **SSE (Server-Sent Events)**: el servidor notifica al navegador cuando Jekyll termina de regenerar
+- **Proxy mismo origen**: el iframe carga Jekyll a través del propio CMS (`/jekyll/`) para poder inyectar el contenido sin restricciones CORS
+- **Metadatos visuales**: título, descripción, fecha, categorías, tags, imagen, TOC, pin, math, mermaid — sin YAML manual
 - **Subida de imágenes**: drag & drop → se guardan en `assets/img/posts/`
-- **Toolbar completa**: prompts (tip/info/warning/danger), bloques de código, tablas, embeds de YouTube/Twitch/Spotify, etc.
 - **Front matter automático**: genera el YAML correcto para Chirpy
 - **Nombre de archivo automático**: `YYYY-MM-DD-slug-del-titulo.md`
 - **Lista de posts**: abre y edita posts existentes
-- **Vista del archivo**: copia el contenido completo generado
+- **Undo/Redo completo** (Ctrl+Z / Ctrl+Y) en el editor, incluyendo inserciones de la toolbar
+- **Compatible con Windows y Linux/macOS**
 
 ---
 
 ## 🚀 Instalación y uso
 
 ### 1. Requisitos
-- Node.js 18+ instalado
 
-### 2. Colocar el CMS
+- Node.js 18+
+- Ruby + Bundler con Jekyll instalado en tu repo Chirpy
 
-Copia la carpeta `chirpy-cms/` donde quieras (puede estar fuera de tu repo Jekyll):
+### 2. Instalar dependencias
 
 ```bash
-cd ~/proyectos/          # o donde prefieras
-mv chirpy-cms/ .         # ya está aquí
 cd chirpy-cms
-```
-
-### 3. Instalar dependencias
-
-```bash
 npm install
 ```
 
-### 4. Iniciar el servidor
+### 3. Iniciar el CMS
 
 ```bash
 npm start
@@ -44,29 +44,37 @@ npm start
 
 Abre tu navegador en: **http://localhost:3737**
 
-### 5. Conectar tu repositorio
+### 4. Conectar tu repositorio
 
-Al abrir la app por primera vez, ingresa la **ruta absoluta** a la raíz de tu repo Jekyll/Chirpy:
+En **Settings**, ingresa la ruta absoluta a la raíz de tu repo Jekyll/Chirpy:
 
 ```
-/Users/tu-nombre/mi-blog-chirpy
+/home/tu-usuario/mi-blog-chirpy
 ```
 
-Esta configuración se guarda en `cms-config.json` y persiste entre sesiones.
+La configuración se guarda en `cms-config.json` y persiste entre sesiones.
+
+### 5. Levantar Jekyll
+
+Haz clic en **▶ Iniciar Jekyll** en la barra superior. El CMS ejecuta:
+
+```bash
+bundle exec jekyll serve --future
+```
+
+Puedes ver los logs en tiempo real desde el botón **Logs**.
 
 ---
 
 ## 📂 Estructura esperada en tu repo
 
-El CMS trabaja con esta estructura estándar de Chirpy:
-
 ```
 mi-blog-chirpy/
-├── _posts/              ← aquí se guardan los posts
+├── _posts/              ← los posts se guardan aquí
 ├── assets/
 │   └── img/
-│       └── posts/       ← aquí se guardan las imágenes subidas
-└── ...
+│       └── posts/       ← las imágenes subidas se guardan aquí
+└── _site/               ← Jekyll genera aquí (el CMS lo vigila)
 ```
 
 Si `assets/img/posts/` no existe, se crea automáticamente.
@@ -77,18 +85,21 @@ Si `assets/img/posts/` no existe, se crea automáticamente.
 
 | Atajo | Acción |
 |-------|--------|
-| `Ctrl/Cmd + S` | Guardar post |
+| `Ctrl/Cmd + S` | Guardar post manualmente |
+| `Ctrl + Z` | Deshacer |
+| `Ctrl + Y` | Rehacer |
 | `Tab` | Indentación (2 espacios) en el editor |
 
 ---
 
 ## 🛠 Cómo funciona por dentro
 
-1. El servidor Express (puerto 3737) sirve la interfaz y expone una API REST
-2. Los posts se leen/escriben directamente en `_posts/` de tu repo
-3. Las imágenes se guardan en `assets/img/posts/`
-4. El front matter YAML se genera automáticamente según el formato de Chirpy
-5. El nombre del archivo se genera como `YYYY-MM-DD-titulo-del-post.md`
+1. **Servidor Express** (puerto 3737) sirve la interfaz y expone una API REST
+2. **Jekyll** corre en segundo plano (puerto 4000), gestionado por el CMS vía `child_process.spawn`
+3. **Auto-save**: el editor espera 1.5 s de inactividad y escribe el archivo en `_posts/`
+4. **Chokidar** vigila `_site/` — cuando Jekyll termina de regenerar, dispara un evento SSE
+5. **SSE** notifica al navegador, que llama a `injectUpdatedContent()`
+6. **Proxy `/jekyll/`**: todas las peticiones al iframe pasan por el CMS (mismo origen), permitiendo acceder a `contentDocument` para inyectar solo el artículo sin recargar la página
 
 ---
 
@@ -102,7 +113,7 @@ PORT=8080 npm start
 
 ## 💡 Tips
 
-- Puedes tener el CMS corriendo mientras Jekyll también corre (`bundle exec jekyll serve`) — son independientes
-- Las imágenes que subas aparecen inmediatamente en tu sitio Jekyll local
-- Usa la pestaña "Vista del archivo" para copiar el contenido y pegarlo en VS Code si necesitas
-- Ctrl+S guarda en cualquier pestaña del editor
+- La pestaña ⚡ **Live** es instantánea — úsala mientras escribes
+- La pestaña 🌿 **Jekyll** muestra el resultado real con estilos de Chirpy — se actualiza sola al guardar
+- Puedes subir imágenes arrastrándolas al editor; la ruta se inserta automáticamente
+- Los posts con fecha futura se incluyen gracias al flag `--future`
