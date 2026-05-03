@@ -6,6 +6,7 @@
 <title>Chirpy CMS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked@9/marked.min.js"></script>
 <style>
 /* ═══════════════════════════════════════════════
    TOKENS
@@ -871,6 +872,46 @@ textarea.field-input { resize: vertical; min-height: 80px; }
 
 .drag-over { border-color: var(--accent) !important; background: var(--accent-dim) !important; }
 
+#autosave-indicator {
+  font-size: 11px;
+  color: var(--accent);
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: opacity 0.3s;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#autosave-indicator.visible { opacity: 0.75; }
+
+/* ═══ PREVIEW TABS ═══ */
+.preview-tab-bar {
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 4px;
+  flex-shrink: 0;
+  min-height: 33px;
+  gap: 0;
+}
+.preview-tab {
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--text3);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  border-bottom: 2px solid transparent;
+  font-family: 'Geist', sans-serif;
+  font-weight: 500;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.preview-tab:hover { color: var(--text2); }
+.preview-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
 /* ═══ JEKYLL CONTROLS ═══ */
 .jekyll-sep { width: 1px; height: 22px; background: var(--border); margin: 0 6px; flex-shrink: 0; }
 .jekyll-status-group { display: flex; align-items: center; gap: 5px; }
@@ -969,7 +1010,7 @@ textarea.field-input { resize: vertical; min-height: 80px; }
   <button class="topbar-btn" id="btn-jekyll-start" onclick="startJekyll()" title="Iniciar Jekyll en localhost:4000">▶ Jekyll</button>
   <button class="topbar-btn" id="btn-jekyll-stop" onclick="stopJekyll()" style="display:none" title="Detener Jekyll">■ Detener</button>
   <button class="topbar-btn" onclick="openLogsModal()" title="Ver logs de Jekyll">📋 Logs</button>
-  <button class="topbar-btn" onclick="window.open('http://localhost:4000','_blank')" title="Abrir el sitio en el navegador">🌐 Sitio</button>
+  <button class="topbar-btn" onclick="openCurrentInBrowser()" title="Abrir en navegador">🌐 Sitio</button>
 </div>
 
 <!-- MAIN -->
@@ -1021,6 +1062,10 @@ textarea.field-input { resize: vertical; min-height: 80px; }
         <div class="editor-tab" onclick="switchTab('write')">✏️ Escribir</div>
         <div class="editor-tab" onclick="switchTab('output')">📄 Vista del archivo</div>
         <div class="editor-tabs-sep"></div>
+        <span id="autosave-indicator">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          auto-guardado
+        </span>
         <button class="save-btn" id="save-btn" onclick="savePost()">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M17 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V7l-4-4zm-5 16a3 3 0 110-6 3 3 0 010 6zm3-10H5V5h10v4z" fill="currentColor"/></svg>
           Guardar
@@ -1220,15 +1265,26 @@ textarea.field-input { resize: vertical; min-height: 80px; }
               <textarea id="md-editor" spellcheck="false" placeholder="Empieza a escribir tu post..." oninput="onEditorInput()" onkeydown="handleEditorKey(event)" ondrop="handleEditorDrop(event)" ondragover="event.preventDefault()"></textarea>
             </div>
             <div class="editor-pane" style="position:relative">
-              <div class="jekyll-url-bar">
-                <span class="pane-label-text">Vista Real</span>
-                <input type="text" id="jekyll-preview-url" class="jekyll-url-input"
-                       value="http://localhost:4000/"
-                       onkeydown="if(event.key==='Enter'){navigatePreviewIframe();this.blur()}">
-                <button class="tb-btn" onclick="refreshPreviewIframe()" title="Refrescar preview" style="flex-shrink:0;font-size:16px;padding:2px 7px">↺</button>
-                <button class="tb-btn" onclick="openCurrentInBrowser()" title="Abrir en navegador" style="flex-shrink:0">⬡</button>
+              <!-- Tab bar: Live (instantáneo) / Jekyll (real) -->
+              <div class="preview-tab-bar">
+                <button class="preview-tab active" id="ptab-live" onclick="switchPreviewTab('live')">⚡ Live</button>
+                <button class="preview-tab" id="ptab-jekyll" onclick="switchPreviewTab('jekyll')">🌿 Jekyll</button>
+                <div style="flex:1"></div>
+                <!-- Controles de URL, solo visibles en tab Jekyll -->
+                <div id="jekyll-url-controls" style="display:none;align-items:center;gap:4px">
+                  <input type="text" id="jekyll-preview-url" class="jekyll-url-input"
+                         value="/jekyll/"
+                         onkeydown="if(event.key==='Enter'){navigatePreviewIframe();this.blur()}">
+                  <button class="tb-btn" onclick="refreshPreviewIframe()" title="Refrescar" style="flex-shrink:0;font-size:16px;padding:2px 6px">↺</button>
+                  <button class="tb-btn" onclick="openCurrentInBrowser()" title="Abrir en navegador" style="flex-shrink:0">⬡</button>
+                </div>
               </div>
-              <div style="flex:1;position:relative;min-height:0;overflow:hidden">
+
+              <!-- Tab Live: preview instantáneo renderizado en el cliente -->
+              <div class="preview-pane" id="live-preview-pane"></div>
+
+              <!-- Tab Jekyll: iframe con el resultado real de Chirpy -->
+              <div id="jekyll-preview-wrapper" style="display:none;flex:1;position:relative;min-height:0;overflow:hidden">
                 <div id="jekyll-placeholder" class="jekyll-placeholder">
                   <span class="ph-icon">🌿</span>
                   <span style="font-size:15px;color:var(--text2);font-weight:500">Jekyll no está corriendo</span>
@@ -1386,6 +1442,7 @@ let pendingEmbedPlatform = '';
 let pendingDeleteFilename = '';
 
 let jekyllRunning = false;
+let activePreviewTab = 'live';
 
 // ═══════════════════════════════════════════════
 //  INIT
@@ -1519,7 +1576,13 @@ async function openPost(filename) {
   show('post-editor', true);
   renderPostsList(state.posts);
   switchTab('meta');
-  if (jekyllRunning) navigatePreviewTo(getJekyllPostUrl(filename));
+  if (jekyllRunning) {
+    // Solo actualiza la barra de URL; no carga el iframe porque puede que
+    // Jekyll aún no haya generado este post. El usuario puede hacer ↺ manualmente
+    // o guardar para que se cargue automáticamente.
+    const urlInput = document.getElementById('jekyll-preview-url');
+    if (urlInput) urlInput.value = getJekyllPostUrl(filename);
+  }
 }
 
 function newPost() {
@@ -1583,10 +1646,8 @@ async function savePost() {
       renderPostsList(state.posts);
       updateOutput();
       if (jekyllRunning) {
-        toast('Esperando regeneración de Jekyll...', 'success');
-        setTimeout(() => {
-          navigatePreviewTo(getJekyllPostUrl(state.currentFilename));
-        }, 3500);
+        toast('Esperando que Jekyll regenere el post...', 'success');
+        navigateWhenReady(getJekyllPostUrl(state.currentFilename));
       }
     } else {
       toast('Error al guardar: ' + (r.error || 'desconocido'), 'error');
@@ -1695,23 +1756,28 @@ function updateOutput() {
 // ═══════════════════════════════════════════════
 //  EDITOR TOOLBAR ACTIONS
 // ═══════════════════════════════════════════════
+
+// Usa execCommand para que Ctrl+Z/Ctrl+Y funcionen con el historial nativo del navegador
+function execInsert(text) {
+  document.execCommand('insertText', false, text);
+}
+
 function insertMd(before, after) {
   const ta = document.getElementById('md-editor');
+  ta.focus();
   const s = ta.selectionStart, e = ta.selectionEnd;
   const sel = ta.value.slice(s, e);
-  const ins = before + (sel || 'texto') + after;
-  ta.setRangeText(ins, s, e, 'end');
+  const inner = sel || 'texto';
+  ta.setSelectionRange(s, e);
+  execInsert(before + inner + after);
   if (!sel) {
-    ta.selectionStart = s + before.length;
-    ta.selectionEnd = s + before.length + (sel || 'texto').length;
+    ta.setSelectionRange(s + before.length, s + before.length + inner.length);
   }
-  ta.focus();
   onEditorInput();
 }
 
 function insertHeading(level) {
-  const prefix = '#'.repeat(level) + ' ';
-  insertAtLineStart(prefix);
+  insertAtLineStart('#'.repeat(level) + ' ');
 }
 
 function insertListItem(prefix) {
@@ -1720,33 +1786,31 @@ function insertListItem(prefix) {
 
 function insertAtLineStart(prefix) {
   const ta = document.getElementById('md-editor');
-  const s = ta.selectionStart;
-  const before = ta.value.lastIndexOf('\n', s - 1) + 1;
-  ta.setRangeText(prefix, before, before, 'end');
   ta.focus();
+  const lineStart = ta.value.lastIndexOf('\n', ta.selectionStart - 1) + 1;
+  ta.setSelectionRange(lineStart, lineStart);
+  execInsert(prefix);
   onEditorInput();
 }
 
 function insertAtNewLine(text) {
   const ta = document.getElementById('md-editor');
-  const s = ta.selectionStart;
-  const val = ta.value;
-  const needsNewline = s > 0 && val[s - 1] !== '\n';
-  const ins = (needsNewline ? '\n' : '') + text;
-  ta.setRangeText(ins, s, s, 'end');
   ta.focus();
+  const s = ta.selectionStart;
+  const prefix = (s > 0 && ta.value[s - 1] !== '\n') ? '\n' : '';
+  ta.setSelectionRange(s, s);
+  execInsert(prefix + text);
   onEditorInput();
 }
 
 function insertCodeBlock(lang) {
   const ta = document.getElementById('md-editor');
-  const s = ta.selectionStart, e = ta.selectionEnd;
-  const sel = ta.value.slice(s, e);
-  const code = sel || '# tu código aquí';
-  const filename = lang ? ` {: .nolineno file="${lang === 'bash' ? 'script.sh' : 'code'}" }` : '';
-  const block = `\n\`\`\`${lang}\n${code}\n\`\`\`\n`;
-  ta.setRangeText(block, s, e, 'end');
   ta.focus();
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  const sel = ta.value.slice(s, e) || '# tu código aquí';
+  const block = `\n\`\`\`${lang}\n${sel}\n\`\`\`\n`;
+  ta.setSelectionRange(s, e);
+  execInsert(block);
   onEditorInput();
 }
 
@@ -1986,14 +2050,96 @@ async function uploadAndInsertFile(file) {
 }
 
 // ═══════════════════════════════════════════════
+//  AUTO-SAVE
+// ═══════════════════════════════════════════════
+let autoSaveTimer = null;
+let autoSaveIndicatorTimer = null;
+
+function scheduleAutoSave() {
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(doAutoSave, 1500);
+}
+
+async function doAutoSave() {
+  // Sin título no hay nombre de archivo válido para un post nuevo
+  if (state.isNew && !getField('f-title').trim()) return;
+
+  try {
+    const frontmatter = buildFM();
+    const content = getField('md-editor');
+    const r = await api('POST', '/api/posts', {
+      filename: state.isNew ? null : state.currentFilename,
+      frontmatter,
+      content
+    });
+
+    if (!r.ok) return;
+
+    if (state.isNew) {
+      state.currentFilename = r.filename;
+      state.isNew = false;
+      updateSlugPreview();
+      if (jekyllRunning) {
+        const urlInput = document.getElementById('jekyll-preview-url');
+        if (urlInput) urlInput.value = getJekyllPostUrl(r.filename);
+      }
+    }
+
+    // Mostrar indicador brevemente
+    const ind = document.getElementById('autosave-indicator');
+    ind.classList.add('visible');
+    clearTimeout(autoSaveIndicatorTimer);
+    autoSaveIndicatorTimer = setTimeout(() => ind.classList.remove('visible'), 2000);
+
+    await loadPosts();
+    renderPostsList(state.posts);
+    updateOutput();
+  } catch {}
+}
+
+// ═══════════════════════════════════════════════
 //  PREVIEW
 // ═══════════════════════════════════════════════
 function onEditorInput() {
+  updatePreview();
   updateOutput();
+  scheduleAutoSave();
 }
 
 function updatePreview() {
-  // Jekyll iframe is the live preview — see showJekyllIframe()
+  const el = document.getElementById('live-preview-pane');
+  if (!el) return;
+  el.innerHTML = renderLiveMarkdown(getField('md-editor'));
+}
+
+function renderLiveMarkdown(md) {
+  if (!md) return '';
+
+  // Configurar marked con renderer personalizado para imágenes del repo
+  const renderer = new marked.Renderer();
+  renderer.image = (href, title, text) => {
+    const src = href.startsWith('/') ? `/repo-assets${href}` : href;
+    const titleAttr = title ? ` title="${title}"` : '';
+    return `<img src="${src}" alt="${text}"${titleAttr}>`;
+  };
+
+  let html = marked.parse(md, { renderer, gfm: true, breaks: false });
+
+  // Post-procesar prompts de Chirpy: > texto\n{: .prompt-tipo}
+  // marked convierte el bloque en <blockquote><p>texto</p></blockquote><p>{: .prompt-tipo}</p>
+  html = html.replace(
+    /<blockquote>\s*<p>([\s\S]*?)<\/p>\s*<\/blockquote>\s*<p>\{: \.prompt-(tip|info|warning|danger)\}<\/p>/g,
+    (_, text, type) =>
+      `<div class="prompt prompt-${type}"><strong>${type.toUpperCase()}</strong>${text.trim()}</div>`
+  );
+
+  // Post-procesar atributos de imagen de Chirpy: ![alt](src){: .clase}
+  html = html.replace(/<img([^>]+)alt="([^"]*)"([^>]*)>\{: ([^}]+)\}/g, (_, pre, alt, post, attrs) => {
+    const cls = (attrs.match(/\.([\w-]+)/g) || []).map(c => c.slice(1)).join(' ');
+    return `<img${pre}alt="${alt}"${post} class="${cls}">`;
+  });
+
+  return html;
 }
 
 function renderMarkdown(md) {
@@ -2059,14 +2205,38 @@ function tableToHtml(match) {
 }
 
 // ═══════════════════════════════════════════════
+//  PREVIEW TABS
+// ═══════════════════════════════════════════════
+function switchPreviewTab(name) {
+  activePreviewTab = name;
+  document.getElementById('ptab-live').classList.toggle('active', name === 'live');
+  document.getElementById('ptab-jekyll').classList.toggle('active', name === 'jekyll');
+
+  const livePane    = document.getElementById('live-preview-pane');
+  const jekyllWrap  = document.getElementById('jekyll-preview-wrapper');
+  const urlControls = document.getElementById('jekyll-url-controls');
+
+  livePane.style.display   = name === 'live' ? '' : 'none';
+  jekyllWrap.style.display = name === 'jekyll' ? 'flex' : 'none';
+  if (urlControls) urlControls.style.display = name === 'jekyll' ? 'flex' : 'none';
+
+  if (name === 'jekyll' && jekyllRunning) {
+    const iframe = document.getElementById('jekyll-iframe');
+    if (iframe && (iframe.style.display === 'none' || iframe.src === 'about:blank')) {
+      showJekyllIframe();
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════
 //  JEKYLL
 // ═══════════════════════════════════════════════
 
 function getJekyllPostUrl(filename) {
-  if (!filename) return 'http://localhost:4000/';
+  if (!filename) return '/jekyll/';
   const m = filename.match(/^(\d{4}-\d{2}-\d{2})-(.+)\.md$/);
-  if (!m) return 'http://localhost:4000/';
-  return `http://localhost:4000/posts/${m[2]}/`;
+  if (!m) return '/jekyll/';
+  return `/jekyll/posts/${m[2]}/`;
 }
 
 function navigatePreviewTo(url) {
@@ -2090,8 +2260,12 @@ function refreshPreviewIframe() {
 }
 
 function openCurrentInBrowser() {
-  const url = document.getElementById('jekyll-preview-url').value || 'http://localhost:4000/';
-  window.open(url, '_blank');
+  const proxyUrl = document.getElementById('jekyll-preview-url').value || '/jekyll/';
+  // Convertir URL del proxy a la URL real de Jekyll para abrir en el navegador
+  const realUrl = proxyUrl.startsWith('/jekyll')
+    ? 'http://localhost:4000' + proxyUrl.replace('/jekyll', '')
+    : 'http://localhost:4000/';
+  window.open(realUrl, '_blank');
 }
 
 function updateJekyllUI(running) {
@@ -2114,7 +2288,7 @@ function showJekyllIframe() {
     iframe.style.display = 'block';
     const targetUrl = state.currentFilename
       ? getJekyllPostUrl(state.currentFilename)
-      : 'http://localhost:4000/';
+      : '/jekyll/';
     if (!iframe.src || iframe.src === 'about:blank' || iframe.src === window.location.href) {
       navigatePreviewTo(targetUrl);
     }
@@ -2180,6 +2354,61 @@ function renderLogs(logs) {
     return `<div class="log-line ${cls}">${t}</div>`;
   }).join('');
   el.scrollTop = el.scrollHeight;
+}
+
+async function navigateWhenReady(url, maxAttempts = 15) {
+  for (let i = 0; i < maxAttempts; i++) {
+    await new Promise(r => setTimeout(r, 1000));
+    try {
+      const r = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+      if (r.ok) { navigatePreviewTo(url); return; }
+    } catch {}
+  }
+  navigatePreviewTo(url);
+  toast('Jekyll tardó más de lo esperado. Verifica la URL en el preview.', 'error');
+}
+
+// Inyecta solo el artículo en el iframe sin recargar la página completa
+async function injectUpdatedContent() {
+  const iframe = document.getElementById('jekyll-iframe');
+  if (!iframe || iframe.style.display === 'none') return;
+  const url = iframe.contentWindow?.location?.href || iframe.getAttribute('src');
+  if (!url || url === 'about:blank') return;
+
+  try {
+    const r = await fetch(url, { cache: 'no-store' });
+    if (!r.ok) return;
+    const html = await r.text();
+
+    const iDoc = iframe.contentDocument;
+    if (!iDoc) return; // no es mismo origen (no debería pasar con el proxy)
+
+    const parser = new DOMParser();
+    const newDoc = parser.parseFromString(html, 'text/html');
+
+    // Selectores de Chirpy en orden de preferencia
+    const SELECTORS = ['article.px-1', '#post-wrapper article', 'main article', 'article', '#content', 'main'];
+    for (const sel of SELECTORS) {
+      const newEl = newDoc.querySelector(sel);
+      const curEl = iDoc.querySelector(sel);
+      if (newEl && curEl) {
+        curEl.innerHTML = newEl.innerHTML;
+        // Re-ejecutar highlight.js si está disponible en el iframe
+        const hljs = iframe.contentWindow.hljs;
+        if (hljs) curEl.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+        return;
+      }
+    }
+  } catch {}
+}
+
+// Conecta al stream SSE del servidor para recibir avisos de regeneración
+function connectJekyllStream() {
+  const es = new EventSource('/api/jekyll/stream');
+  es.addEventListener('regenerated', injectUpdatedContent);
+  es.onerror = () => {
+    // El navegador reintenta automáticamente — no necesitamos hacer nada
+  };
 }
 
 async function pollJekyllStatus() {
@@ -2263,9 +2492,7 @@ function handleEditorKey(e) {
   }
   if (e.key === 'Tab') {
     e.preventDefault();
-    const ta = e.target;
-    const s = ta.selectionStart;
-    ta.setRangeText('  ', s, s, 'end');
+    execInsert('  ');
     onEditorInput();
   }
 }
@@ -2318,6 +2545,7 @@ document.getElementById('f-date').value = today();
 init();
 pollJekyllStatus();
 setInterval(pollJekyllStatus, 3000);
+connectJekyllStream();
 </script>
 </body>
 </html>
